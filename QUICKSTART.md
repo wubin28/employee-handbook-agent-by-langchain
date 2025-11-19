@@ -2,7 +2,19 @@
 
 这是一份超简化的运行指南，帮助你在 5 分钟内运行起来。
 
+> ⚠️ **重要**：本项目需要 Python 3.12（不支持 3.13+）
+
 ## 第一次使用（完整步骤）
+
+### 0. 确认 Python 3.12 已安装
+
+```bash
+# 检查是否安装了 Python 3.12
+python3.12 --version
+
+# 如果没有安装，使用 Homebrew 安装
+brew install python@3.12
+```
 
 ### 1. 打开 iTerm2，进入项目目录
 
@@ -10,10 +22,10 @@
 cd /Users/binwu/OOR-local/katas/employee-handbook-agent-by-langchain
 ```
 
-### 2. 创建并激活虚拟环境
+### 2. 创建并激活虚拟环境（使用 Python 3.12）
 
 ```bash
-python3 -m venv venv
+python3.12 -m venv venv
 source venv/bin/activate
 ```
 
@@ -170,7 +182,9 @@ python interactive_agent.py
 
 ### Q: 遇到错误怎么办？
 
-1. 检查 Python 版本：`python3 --version`（需要 >= 3.9）
+1. **检查 Python 版本**：`python3.12 --version`（必须是 3.12）
+   - 如果没有 Python 3.12：`brew install python@3.12`
+   - 如果当前虚拟环境是 3.13+：删除重建 `rm -rf venv && python3.12 -m venv venv`
 2. 检查虚拟环境是否激活（提示符显示 `(venv)`）
 3. 检查 `.env` 文件中的 API Key 是否正确
 4. 检查 PDF 文件是否存在且可读

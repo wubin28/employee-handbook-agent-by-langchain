@@ -34,11 +34,20 @@ def test_python_version():
     version = sys.version_info
     version_str = f"{version.major}.{version.minor}.{version.micro}"
     
-    if version.major >= 3 and version.minor >= 9:
-        print_status("Python 版本", True, f"当前版本: {version_str}")
+    # 检查是否是 Python 3.12
+    if version.major == 3 and version.minor == 12:
+        print_status("Python 版本", True, f"当前版本: {version_str} ✓")
         return True
+    elif version.major == 3 and version.minor >= 13:
+        print_status("Python 版本", False, 
+                    f"当前: {version_str}，需要 3.12\n   Python 3.13+ 不兼容某些依赖包（如 fastembed）\n   请使用 Python 3.12 重新创建虚拟环境: python3.12 -m venv venv")
+        return False
+    elif version.major >= 3 and version.minor >= 9:
+        print_status("Python 版本", False, 
+                    f"当前: {version_str}，推荐 3.12\n   虽然 >= 3.9 理论上可用，但推荐使用 3.12 以确保兼容性")
+        return False
     else:
-        print_status("Python 版本", False, f"需要 >= 3.9，当前: {version_str}")
+        print_status("Python 版本", False, f"需要 3.12，当前: {version_str}")
         return False
 
 

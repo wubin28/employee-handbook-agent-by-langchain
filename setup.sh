@@ -10,32 +10,50 @@ echo "🚀 Employee Handbook Agent - 自动安装脚本"
 echo "============================================================"
 echo ""
 
-# 检查 Python 版本
-echo "📋 步骤 1/6: 检查 Python 版本..."
-if ! command -v python3 &> /dev/null; then
-    echo "❌ 错误: 未找到 python3"
-    echo "   请先安装 Python 3.9 或更高版本"
+# 检查 Python 3.12 版本
+echo "📋 步骤 1/6: 检查 Python 3.12 版本..."
+
+# 优先使用 python3.12，如果不存在则尝试 python3
+PYTHON_CMD=""
+if command -v python3.12 &> /dev/null; then
+    PYTHON_CMD="python3.12"
+    PYTHON_VERSION=$(python3.12 --version | cut -d' ' -f2)
+    echo "✅ 找到 Python $PYTHON_VERSION (使用 python3.12)"
+elif command -v python3 &> /dev/null; then
+    PYTHON_VERSION=$(python3 --version | cut -d' ' -f2)
+    PYTHON_MAJOR=$(echo $PYTHON_VERSION | cut -d'.' -f1)
+    PYTHON_MINOR=$(echo $PYTHON_VERSION | cut -d'.' -f2)
+    
+    # 检查是否是 Python 3.12
+    if [ "$PYTHON_MAJOR" -eq 3 ] && [ "$PYTHON_MINOR" -eq 12 ]; then
+        PYTHON_CMD="python3"
+        echo "✅ 找到 Python $PYTHON_VERSION"
+    else
+        echo "❌ 错误: 需要 Python 3.12"
+        echo "   当前系统 python3 版本: $PYTHON_VERSION"
+        echo ""
+        echo "请安装 Python 3.12："
+        echo "   macOS: brew install python@3.12"
+        echo "   或访问: https://www.python.org/downloads/"
+        exit 1
+    fi
+else
+    echo "❌ 错误: 未找到 Python 3.12"
+    echo ""
+    echo "请安装 Python 3.12："
+    echo "   macOS: brew install python@3.12"
+    echo "   或访问: https://www.python.org/downloads/"
     exit 1
 fi
 
-PYTHON_VERSION=$(python3 --version | cut -d' ' -f2)
-echo "✅ 找到 Python $PYTHON_VERSION"
-
-# 检查 Python 版本是否 >= 3.9
-PYTHON_MAJOR=$(echo $PYTHON_VERSION | cut -d'.' -f1)
-PYTHON_MINOR=$(echo $PYTHON_VERSION | cut -d'.' -f2)
-if [ "$PYTHON_MAJOR" -lt 3 ] || ([ "$PYTHON_MAJOR" -eq 3 ] && [ "$PYTHON_MINOR" -lt 9 ]); then
-    echo "❌ 错误: Python 版本需要 >= 3.9，当前版本: $PYTHON_VERSION"
-    exit 1
-fi
-
-# 创建虚拟环境
+# 创建虚拟环境（使用 Python 3.12）
 echo ""
-echo "📋 步骤 2/6: 创建虚拟环境..."
+echo "📋 步骤 2/6: 创建虚拟环境 (使用 Python 3.12)..."
 if [ -d "venv" ]; then
     echo "⚠️  虚拟环境已存在，跳过创建"
+    echo "   如需重新创建，请先删除: rm -rf venv"
 else
-    python3 -m venv venv
+    $PYTHON_CMD -m venv venv
     echo "✅ 虚拟环境创建成功"
 fi
 

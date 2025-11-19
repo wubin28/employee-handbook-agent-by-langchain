@@ -39,8 +39,8 @@ python interactive_agent.py
 # 1. 进入项目目录
 cd /Users/binwu/OOR-local/katas/employee-handbook-agent-by-langchain
 
-# 2. 创建虚拟环境并激活
-python3 -m venv venv && source venv/bin/activate
+# 2. 创建虚拟环境并激活（使用 Python 3.12）
+python3.12 -m venv venv && source venv/bin/activate
 
 # 3. 安装依赖
 pip install -r requirements.txt
@@ -74,10 +74,16 @@ python interactive_agent.py  # 交互式模式（推荐）
 ## 📋 前置要求
 
 - macOS 系统
-- Python 3.9 或更高版本
+- **Python 3.12**（重要：必须是 3.12，不支持 3.13+）
 - iTerm2 或其他终端
 - DeepSeek API Key（[获取地址](https://platform.deepseek.com/)）
 - 员工手册 PDF 文件（命名为 `jd-employee-handbook.pdf`）
+
+> ⚠️ **Python 版本说明**：本项目需要 Python 3.12。如果你的系统是 Python 3.13+，某些依赖包（如 fastembed）可能不兼容。请安装 Python 3.12：
+> ```bash
+> # macOS 用户
+> brew install python@3.12
+> ```
 
 ## 🚀 快速开始
 
@@ -87,11 +93,11 @@ python interactive_agent.py  # 交互式模式（推荐）
 cd /Users/binwu/OOR-local/katas/employee-handbook-agent-by-langchain
 ```
 
-### 步骤 2: 创建 Python 虚拟环境
+### 步骤 2: 创建 Python 虚拟环境（使用 Python 3.12）
 
 ```bash
 # 创建虚拟环境
-python3 -m venv venv
+python3.12 -m venv venv
 
 # 激活虚拟环境
 source venv/bin/activate
@@ -317,7 +323,25 @@ employee-handbook-agent-by-langchain/
 
 ## ❓ 常见问题
 
-### Q1: 首次运行很慢怎么办？
+### Q1: Python 版本要求
+
+**Q**: 为什么必须使用 Python 3.12？
+
+**A**: 
+- 本项目的某些依赖（如 `fastembed==0.4.2`）要求 Python < 3.13
+- Python 3.13 对某些包的兼容性还在完善中
+- 使用 Python 3.12 可以确保所有依赖正常安装
+
+**如何安装 Python 3.12**：
+```bash
+# macOS 用户
+brew install python@3.12
+
+# 验证安装
+python3.12 --version
+```
+
+### Q2: 首次运行很慢怎么办？
 
 **A**: 首次运行需要：
 - 下载 FastEmbed 模型（约 100MB）
@@ -325,7 +349,7 @@ employee-handbook-agent-by-langchain/
 
 这是正常的，后续运行会直接使用缓存的向量数据库，速度会快很多。
 
-### Q2: 如何重建索引？
+### Q3: 如何重建索引？
 
 **A**: 如果 PDF 内容更新了，需要重建索引：
 
@@ -341,7 +365,7 @@ rm -rf tmp/lancedb
 python employee_handbook_agent.py
 ```
 
-### Q3: 如何使用 OpenAI Embeddings 替代 FastEmbed？
+### Q4: 如何使用 OpenAI Embeddings 替代 FastEmbed？
 
 **A**: 修改初始化代码：
 
@@ -357,7 +381,7 @@ agent = EmployeeHandbookAgent(
 OPENAI_API_KEY=your_openai_api_key_here
 ```
 
-### Q4: 如何调整检索的文档数量？
+### Q5: 如何调整检索的文档数量？
 
 **A**: 编辑 `_setup_retriever()` 方法中的 `k` 参数：
 
@@ -368,7 +392,7 @@ self.retriever = self.vector_store.as_retriever(
 )
 ```
 
-### Q5: DeepSeek API 调用失败怎么办？
+### Q6: DeepSeek API 调用失败怎么办？
 
 **A**: 检查以下几点：
 - API Key 是否正确
@@ -376,7 +400,7 @@ self.retriever = self.vector_store.as_retriever(
 - DeepSeek 账户是否有余额
 - 尝试更换为其他模型（如 `deepseek-chat`）
 
-### Q6: 如何更换 PDF 文件？
+### Q7: 如何更换 PDF 文件？
 
 **A**: 
 ```bash
@@ -462,8 +486,8 @@ rm -rf venv
 # 删除所有临时文件
 rm -rf tmp __pycache__ .pytest_cache
 
-# 重新开始
-python3 -m venv venv
+# 重新开始（使用 Python 3.12）
+python3.12 -m venv venv
 source venv/bin/activate
 pip install -r requirements.txt
 ```
