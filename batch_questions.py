@@ -36,8 +36,9 @@ def main():
     print(f"\n📋 将测试 {len(QUESTIONS)} 个问题\n")
     
     try:
-        # 初始化 agent
+        # 初始化 agent（会自动提示输入 API Key）
         print("🔧 正在初始化系统...")
+        print("   （如果没有在 .env 中配置 API Key，将会提示输入）\n")
         agent = EmployeeHandbookAgent(
             pdf_path=PDF_PATH,
             vector_db_path=VECTOR_DB_PATH,

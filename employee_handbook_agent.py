@@ -14,6 +14,7 @@ Features:
 import os
 from pathlib import Path
 from typing import Optional
+import getpass
 
 from dotenv import load_dotenv
 
@@ -44,12 +45,37 @@ except ImportError:
     OPENAI_EMBEDDINGS_AVAILABLE = False
 
 
-# Load environment variables from .env file
+# Load environment variables from .env file (optional)
 load_dotenv()
 
-# Load API keys
+# Load API keys (will be set interactively if not found)
 DEEPSEEK_API_KEY = os.getenv("DEEPSEEK_API_KEY")
 OPENAI_API_KEY = os.getenv("OPENAI_API_KEY")
+
+
+def get_api_key_interactive(key_name: str = "DEEPSEEK_API_KEY") -> str:
+    """
+    交互式获取 API Key，以星号形式显示输入。
+    
+    Args:
+        key_name: API Key 的名称
+        
+    Returns:
+        用户输入的 API Key
+    """
+    print(f"\n🔑 请输入你的 {key_name}")
+    if key_name == "DEEPSEEK_API_KEY":
+        print("   获取地址: https://platform.deepseek.com/")
+    else:
+        print("   获取地址: https://platform.openai.com/")
+    
+    api_key = getpass.getpass("   API Key (输入时会隐藏): ").strip()
+    
+    if not api_key:
+        raise ValueError(f"❌ {key_name} 不能为空")
+    
+    print(f"✅ {key_name} 已接收\n")
+    return api_key
 
 
 class EmployeeHandbookAgent:
@@ -63,6 +89,8 @@ class EmployeeHandbookAgent:
         vector_db_path: str = "./tmp/lancedb",
         table_name: str = "employee_handbook",
         use_fastembed: bool = True,
+        deepseek_api_key: Optional[str] = None,
+        openai_api_key: Optional[str] = None,
     ):
         """
         Initialize the Employee Handbook Agent.
@@ -72,17 +100,22 @@ class EmployeeHandbookAgent:
             vector_db_path: Path to store the LanceDB vector database
             table_name: Name of the LanceDB table
             use_fastembed: Whether to use FastEmbed (free) or OpenAI embeddings
+            deepseek_api_key: DeepSeek API Key (optional, will prompt if not provided)
+            openai_api_key: OpenAI API Key (optional, only needed if not using FastEmbed)
         """
         self.pdf_path = pdf_path
         self.vector_db_path = vector_db_path
         self.table_name = table_name
         
-        # Validate API keys
-        if not DEEPSEEK_API_KEY:
-            raise ValueError(
-                "❌ DEEPSEEK_API_KEY not found in environment variables.\n"
-                "   Please create a .env file with: DEEPSEEK_API_KEY=your_key_here"
-            )
+        # Get DeepSeek API Key (from parameter, environment, or interactive input)
+        self.deepseek_api_key = deepseek_api_key or DEEPSEEK_API_KEY
+        if not self.deepseek_api_key:
+            self.deepseek_api_key = get_api_key_interactive("DEEPSEEK_API_KEY")
+        
+        # Get OpenAI API Key if needed
+        self.openai_api_key = openai_api_key or OPENAI_API_KEY
+        if not use_fastembed and not self.openai_api_key:
+            self.openai_api_key = get_api_key_interactive("OPENAI_API_KEY")
         
         # Initialize embeddings
         self.embeddings = self._initialize_embeddings(use_fastembed)
@@ -103,9 +136,9 @@ class EmployeeHandbookAgent:
             return FastEmbedEmbeddings(
                 model_name="BAAI/bge-small-en-v1.5"  # Fast and effective
             )
-        elif OPENAI_EMBEDDINGS_AVAILABLE and OPENAI_API_KEY:
+        elif OPENAI_EMBEDDINGS_AVAILABLE and self.openai_api_key:
             print("🔧 Initializing OpenAI embeddings...")
-            return OpenAIEmbeddings(openai_api_key=OPENAI_API_KEY)
+            return OpenAIEmbeddings(openai_api_key=self.openai_api_key)
         else:
             raise ValueError(
                 "❌ No embedding model available.\n"
@@ -118,7 +151,7 @@ class EmployeeHandbookAgent:
         print("🔧 Initializing DeepSeek Reasoner model...")
         return ChatOpenAI(
             model="deepseek-reasoner",
-            openai_api_key=DEEPSEEK_API_KEY,
+            openai_api_key=self.deepseek_api_key,
             openai_api_base="https://api.deepseek.com/v1",
             temperature=0,  # More deterministic for factual answers
             max_tokens=4000,

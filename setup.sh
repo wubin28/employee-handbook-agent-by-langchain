@@ -76,28 +76,22 @@ echo "   这可能需要几分钟，请耐心等待..."
 pip install -r requirements.txt -q
 echo "✅ 依赖安装完成"
 
-# 配置环境变量
+# 配置环境变量（可选）
 echo ""
-echo "📋 步骤 6/6: 配置环境变量..."
+echo "📋 步骤 6/6: 配置环境变量（可选）..."
 if [ -f ".env" ]; then
-    echo "⚠️  .env 文件已存在，跳过创建"
-    echo "   如需重新配置，请手动编辑 .env 文件"
+    echo "✅ 找到 .env 文件"
+    echo "   程序运行时将使用该文件中的 API Key"
 else
-    if [ -f "env.example.txt" ]; then
-        cp env.example.txt .env
-        echo "✅ .env 文件创建成功"
-        echo ""
-        echo "⚠️  重要: 请编辑 .env 文件并填入你的 API Key"
-        echo ""
-        echo "   1. 打开 .env 文件: nano .env"
-        echo "   2. 填入 DEEPSEEK_API_KEY=你的实际key"
-        echo "   3. 保存并退出 (Ctrl+O, Ctrl+X)"
-        echo ""
-        echo "   获取 DeepSeek API Key: https://platform.deepseek.com/"
-    else
-        echo "❌ 错误: 未找到 env.example.txt 文件"
-        exit 1
-    fi
+    echo "ℹ️  未找到 .env 文件"
+    echo "   这是正常的！程序运行时会提示你输入 API Key"
+    echo ""
+    echo "💡 如果你希望避免每次输入 API Key，可以创建 .env 文件："
+    echo "   1. 复制示例文件: cp env.example.txt .env"
+    echo "   2. 编辑并填入: nano .env"
+    echo "   3. 填入 DEEPSEEK_API_KEY=你的实际key"
+    echo ""
+    echo "   获取 DeepSeek API Key: https://platform.deepseek.com/"
 fi
 
 # 检查 PDF 文件
@@ -119,18 +113,17 @@ echo "============================================================"
 echo ""
 echo "📝 后续步骤:"
 echo ""
-echo "   1. 配置 API Key (如果还没有):"
-echo "      nano .env"
-echo ""
-echo "   2. 确保 PDF 文件存在:"
+echo "   1. 确保 PDF 文件存在:"
 echo "      ls -lh jd-employee-handbook.pdf"
 echo ""
-echo "   3. 运行程序:"
+echo "   2. 运行程序（会自动提示输入 API Key）:"
 echo "      python interactive_agent.py  # 交互式模式（推荐）"
 echo "      python employee_handbook_agent.py  # 演示模式"
 echo ""
-echo "💡 提示: 记得先激活虚拟环境:"
-echo "   source venv/bin/activate"
+echo "💡 提示:"
+echo "   - 运行时会要求输入 DeepSeek API Key（输入时隐藏显示）"
+echo "   - 或者预先配置 .env 文件避免每次输入"
+echo "   - 记得先激活虚拟环境: source venv/bin/activate"
 echo ""
 echo "============================================================"
 

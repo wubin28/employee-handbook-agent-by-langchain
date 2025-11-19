@@ -40,25 +40,25 @@ pip install -r requirements.txt
 
 > ⏱️ 这一步需要 2-5 分钟，请耐心等待
 
-### 4. 配置 API Key
+### 4. 准备 API Key
 
+从 https://platform.deepseek.com/ 获取 DeepSeek API Key。
+
+**两种使用方式：**
+
+**方式 A: 运行时输入（推荐）**
+- 直接运行程序
+- 会自动提示输入 API Key
+- 输入时会以星号隐藏显示
+- 更安全，不保存到文件
+
+**方式 B: 预先配置（可选）**
 ```bash
-# 复制配置文件模板
+# 如果想避免每次输入，可以预先配置
 cp env.example.txt .env
-
-# 用你喜欢的编辑器打开（nano/vim/code）
 nano .env
+# 填入: DEEPSEEK_API_KEY=sk-xxxxxxxxxxxxxxxx
 ```
-
-填入你的 DeepSeek API Key：
-
-```
-DEEPSEEK_API_KEY=sk-xxxxxxxxxxxxxxxx
-```
-
-按 `Ctrl+O` 保存，按 `Ctrl+X` 退出。
-
-> 🔑 如何获取 API Key：访问 https://platform.deepseek.com/ 注册并获取
 
 ### 5. 准备 PDF 文件
 
@@ -75,6 +75,14 @@ cp /path/to/your/handbook.pdf ./jd-employee-handbook.pdf
 
 ```bash
 python interactive_agent.py
+```
+
+程序会提示输入 API Key（输入时会隐藏显示）：
+```
+🔑 请输入你的 DEEPSEEK_API_KEY
+   获取地址: https://platform.deepseek.com/
+   API Key (输入时会隐藏): ********
+✅ DEEPSEEK_API_KEY 已接收
 ```
 
 然后就可以开始提问了！
@@ -116,6 +124,11 @@ python interactive_agent.py
    - 按 Ctrl+C 也可以退出
 
 ======================================================================
+
+🔑 请输入你的 DEEPSEEK_API_KEY
+   获取地址: https://platform.deepseek.com/
+   API Key (输入时会隐藏): ********
+✅ DEEPSEEK_API_KEY 已接收
 
 ✅ 系统就绪！
 

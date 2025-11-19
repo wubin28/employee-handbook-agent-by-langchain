@@ -54,8 +54,9 @@ def main():
     print_welcome()
     
     try:
-        # 初始化 agent
+        # 初始化 agent（会自动提示输入 API Key）
         print("🔧 正在初始化系统...")
+        print("   （如果没有在 .env 中配置 API Key，将会提示输入）\n")
         agent = EmployeeHandbookAgent(
             pdf_path=PDF_PATH,
             vector_db_path=VECTOR_DB_PATH,
@@ -111,9 +112,10 @@ def main():
     except ValueError as e:
         print(f"\n❌ 配置错误: {e}")
         print("\n请检查:")
-        print("   1. .env 文件是否存在")
-        print("   2. DEEPSEEK_API_KEY 是否配置正确")
-        print("   3. 依赖是否全部安装 (pip install -r requirements.txt)")
+        print("   1. API Key 是否正确输入")
+        print("   2. 依赖是否全部安装 (pip install -r requirements.txt)")
+        print("   3. 网络连接是否正常")
+        print("\n提示: 你也可以在 .env 文件中预先配置 DEEPSEEK_API_KEY")
         print()
         sys.exit(1)
         

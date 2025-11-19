@@ -45,16 +45,15 @@ python3.12 -m venv venv && source venv/bin/activate
 # 3. 安装依赖
 pip install -r requirements.txt
 
-# 4. 配置环境变量
-cp env.example.txt .env
-nano .env  # 填入 DEEPSEEK_API_KEY=你的key
+# 4. 准备 DeepSeek API Key（从 https://platform.deepseek.com/ 获取）
+# 注意：无需创建 .env 文件，运行时会提示输入
 
 # 5. 放置 PDF 文件（命名为 jd-employee-handbook.pdf）
 
 # 6. 测试安装
 python test_installation.py  # 验证所有依赖
 
-# 7. 运行
+# 7. 运行（会提示输入 API Key，输入时隐藏显示）
 python interactive_agent.py  # 交互式模式（推荐）
 ```
 
@@ -119,7 +118,16 @@ pip install -r requirements.txt
 - PyPDF（PDF 解析）
 - DeepSeek LLM 支持
 
-### 步骤 4: 配置环境变量
+### 步骤 4: 准备 API Key（两种方式）
+
+**方式 A: 运行时输入（推荐，更安全）**
+
+直接运行程序，会自动提示输入 API Key（输入时会以星号隐藏显示）：
+- ✅ 无需创建配置文件
+- ✅ API Key 不会保存到文件
+- ✅ 更加安全
+
+**方式 B: 预先配置 .env 文件（可选，避免每次输入）**
 
 ```bash
 # 复制示例配置文件
@@ -127,21 +135,15 @@ cp env.example.txt .env
 
 # 编辑配置文件
 nano .env
-```
 
-在 `.env` 文件中填入你的 DeepSeek API Key：
-
-```
-DEEPSEEK_API_KEY=your_actual_deepseek_api_key_here
+# 填入: DEEPSEEK_API_KEY=your_actual_deepseek_api_key_here
 ```
 
 **如何获取 DeepSeek API Key：**
 1. 访问 [DeepSeek 平台](https://platform.deepseek.com/)
 2. 注册/登录账号
 3. 在控制台创建 API Key
-4. 复制 API Key 并粘贴到 `.env` 文件中
-
-保存并退出（按 `Ctrl+O` 保存，`Ctrl+X` 退出）。
+4. 准备好在运行时输入（或保存到 .env）
 
 ### 步骤 5: 准备 PDF 文件
 
@@ -178,13 +180,21 @@ python batch_questions.py
 
 首次运行时，应用会：
 
-1. **初始化嵌入模型**
+1. **提示输入 API Key（如果未配置）**
+   ```
+   🔑 请输入你的 DEEPSEEK_API_KEY
+      获取地址: https://platform.deepseek.com/
+      API Key (输入时会隐藏): ********
+   ✅ DEEPSEEK_API_KEY 已接收
+   ```
+
+2. **初始化嵌入模型**
    ```
    ✅ Using FastEmbedEmbeddings (free local embedder)
    🔧 Initializing FastEmbed embeddings (free, local)...
    ```
 
-2. **加载 PDF 并创建索引**
+3. **加载 PDF 并创建索引**
    ```
    📄 Loading PDF from ./jd-employee-handbook.pdf...
    ✅ Loaded X pages from PDF

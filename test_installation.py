@@ -136,25 +136,27 @@ def test_environment():
     """测试环境配置"""
     print_header("检查环境配置")
     
-    # Check .env file
+    # Check .env file (optional)
     env_file = Path(".env")
     if env_file.exists():
-        print_status(".env 文件", True, "配置文件存在")
+        print_status(".env 文件", True, "找到配置文件")
+        
+        # Load .env
+        from dotenv import load_dotenv
+        load_dotenv()
+        
+        # Check API keys
+        deepseek_key = os.getenv("DEEPSEEK_API_KEY")
+        if deepseek_key and deepseek_key != "your_deepseek_api_key_here":
+            print_status("DEEPSEEK_API_KEY", True, "已在 .env 中配置")
+        else:
+            print_status("DEEPSEEK_API_KEY", False, ".env 文件存在但未正确配置")
     else:
-        print_status(".env 文件", False, "请创建 .env 文件并配置 API Key")
-        return False
+        print_status(".env 文件", True, "未找到（正常，运行时会提示输入 API Key）")
     
-    # Load .env
-    from dotenv import load_dotenv
-    load_dotenv()
-    
-    # Check API keys
-    deepseek_key = os.getenv("DEEPSEEK_API_KEY")
-    if deepseek_key and deepseek_key != "your_deepseek_api_key_here":
-        print_status("DEEPSEEK_API_KEY", True, "已配置")
-    else:
-        print_status("DEEPSEEK_API_KEY", False, "请在 .env 中配置正确的 API Key")
-        return False
+    print("\n💡 提示: API Key 可以:")
+    print("   1. 运行时交互输入（推荐，更安全）")
+    print("   2. 预先配置在 .env 文件中（避免每次输入）")
     
     return True
 
