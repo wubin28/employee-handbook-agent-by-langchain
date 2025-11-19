@@ -1,0 +1,521 @@
+# Employee Handbook Agent (LangChain)
+
+🤖 一个基于 LangChain 的智能员工手册问答系统，使用 RAG (Retrieval-Augmented Generation) 技术回答关于公司政策的问题。
+
+> 💡 **从 Agno 转换而来，使用 LangChain v1.0（2025最新版），无需数据库，免费本地嵌入，完美支持中文！**
+
+## 🎯 快速导航
+
+| 我想... | 推荐文档 | 预计时间 |
+|---------|----------|---------|
+| 🚀 **立即运行** | 运行 `./setup.sh` | 5 分钟 |
+| 📖 **快速入门** | [QUICKSTART.md](QUICKSTART.md) | 10 分钟 |
+| 🎓 **学习 LangChain** | [LANGCHAIN_GUIDE.md](LANGCHAIN_GUIDE.md) | 2 小时 |
+| 🔍 **查看详细文档** | 继续阅读本文档 | 30 分钟 |
+| 📊 **了解项目改进** | [IMPROVEMENTS.md](IMPROVEMENTS.md) | 15 分钟 |
+
+---
+
+## ⚡ 超快速开始（两种方式）
+
+### 方式 A: 自动安装脚本（最简单）
+
+```bash
+# 1. 进入项目目录
+cd /Users/binwu/OOR-local/katas/employee-handbook-agent-by-langchain
+
+# 2. 运行自动安装脚本
+./setup.sh
+
+# 3. 按提示配置 API Key 和 PDF 文件
+
+# 4. 运行
+python interactive_agent.py
+```
+
+### 方式 B: 手动安装（5 分钟）
+
+```bash
+# 1. 进入项目目录
+cd /Users/binwu/OOR-local/katas/employee-handbook-agent-by-langchain
+
+# 2. 创建虚拟环境并激活
+python3 -m venv venv && source venv/bin/activate
+
+# 3. 安装依赖
+pip install -r requirements.txt
+
+# 4. 配置环境变量
+cp env.example.txt .env
+nano .env  # 填入 DEEPSEEK_API_KEY=你的key
+
+# 5. 放置 PDF 文件（命名为 jd-employee-handbook.pdf）
+
+# 6. 测试安装
+python test_installation.py  # 验证所有依赖
+
+# 7. 运行
+python interactive_agent.py  # 交互式模式（推荐）
+```
+
+---
+
+## ✨ 特性
+
+- ✅ **无需数据库安装**：使用 LanceDB 本地向量存储，无需安装 PostgreSQL 等数据库
+- 🆓 **免费本地嵌入**：使用 FastEmbed 进行文本嵌入，无需 OpenAI API Key
+- 🧠 **智能推理**：使用 DeepSeek Reasoner 模型进行智能回答
+- 📚 **源文件引用**：自动引用来源页码，确保答案可追溯
+- 🚀 **快速启动**：简单配置即可运行
+- 💬 **中文问答**：优化的中文提示词，支持中文问答
+- 🔄 **交互式模式**：支持持续问答，无需重启
+- 📦 **2025 最新版本**：使用 LangChain v1.0+ 最新稳定版本
+
+## 📋 前置要求
+
+- macOS 系统
+- Python 3.9 或更高版本
+- iTerm2 或其他终端
+- DeepSeek API Key（[获取地址](https://platform.deepseek.com/)）
+- 员工手册 PDF 文件（命名为 `jd-employee-handbook.pdf`）
+
+## 🚀 快速开始
+
+### 步骤 1: 克隆或进入项目目录
+
+```bash
+cd /Users/binwu/OOR-local/katas/employee-handbook-agent-by-langchain
+```
+
+### 步骤 2: 创建 Python 虚拟环境
+
+```bash
+# 创建虚拟环境
+python3 -m venv venv
+
+# 激活虚拟环境
+source venv/bin/activate
+```
+
+激活成功后，你的终端提示符前面会显示 `(venv)`。
+
+### 步骤 3: 安装依赖
+
+```bash
+pip install --upgrade pip
+pip install -r requirements.txt
+```
+
+这个过程可能需要几分钟，会安装以下主要组件：
+- LangChain 核心库
+- LanceDB（本地向量数据库）
+- FastEmbed（免费的本地嵌入模型）
+- PyPDF（PDF 解析）
+- DeepSeek LLM 支持
+
+### 步骤 4: 配置环境变量
+
+```bash
+# 复制示例配置文件
+cp env.example.txt .env
+
+# 编辑配置文件
+nano .env
+```
+
+在 `.env` 文件中填入你的 DeepSeek API Key：
+
+```
+DEEPSEEK_API_KEY=your_actual_deepseek_api_key_here
+```
+
+**如何获取 DeepSeek API Key：**
+1. 访问 [DeepSeek 平台](https://platform.deepseek.com/)
+2. 注册/登录账号
+3. 在控制台创建 API Key
+4. 复制 API Key 并粘贴到 `.env` 文件中
+
+保存并退出（按 `Ctrl+O` 保存，`Ctrl+X` 退出）。
+
+### 步骤 5: 准备 PDF 文件
+
+将你的员工手册 PDF 文件放在项目根目录，命名为 `jd-employee-handbook.pdf`：
+
+```bash
+# 如果 PDF 在其他位置，可以复制或创建软链接
+# cp /path/to/your/handbook.pdf ./jd-employee-handbook.pdf
+```
+
+### 步骤 6: 运行应用
+
+有三种运行方式可选：
+
+**方式 1: 运行演示程序（推荐新手）**
+```bash
+python employee_handbook_agent.py
+```
+运行预设的示例查询，快速了解系统功能。
+
+**方式 2: 交互式问答（推荐日常使用）**
+```bash
+python interactive_agent.py
+```
+持续问答模式，可以连续提问，无需重启。
+
+**方式 3: 批量测试**
+```bash
+python batch_questions.py
+```
+测试多个预设问题，适合评估系统性能。
+
+## 📖 运行过程说明
+
+首次运行时，应用会：
+
+1. **初始化嵌入模型**
+   ```
+   ✅ Using FastEmbedEmbeddings (free local embedder)
+   🔧 Initializing FastEmbed embeddings (free, local)...
+   ```
+
+2. **加载 PDF 并创建索引**
+   ```
+   📄 Loading PDF from ./jd-employee-handbook.pdf...
+   ✅ Loaded X pages from PDF
+   ✂️  Splitting documents into chunks...
+   ✅ Created X text chunks
+   🗄️  Creating vector store (this may take a moment)...
+   ✅ Vector store created at ./tmp/lancedb
+   ```
+
+3. **执行示例查询**
+   ```
+   ❓ Question: What is the company policy on annual leave?
+   💬 Answer:
+   [答案内容...]
+   ```
+
+第二次及以后运行时，会直接加载已存在的向量数据库，速度更快：
+```
+📂 Loading existing vector store from ./tmp/lancedb...
+✅ Vector store loaded successfully
+```
+
+## 🔧 使用指南
+
+### 交互式问答（推荐）
+
+最简单的使用方式是运行交互式版本：
+
+```bash
+python interactive_agent.py
+```
+
+然后就可以持续提问：
+
+```
+❓ 请输入您的问题: 公司的年假政策是什么？
+
+💬 Answer:
+根据员工手册内容，公司年假政策如下...
+[Page 5] ...
+
+❓ 请输入您的问题: 试用期多长时间？
+
+💬 Answer:
+...
+```
+
+输入 `quit`、`exit`、`q` 或 `退出` 来结束程序。
+
+### 修改演示程序
+
+如果想修改演示程序的问题，编辑 `employee_handbook_agent.py` 的 `main()` 函数：
+
+```python
+# 修改查询问题
+agent.ask(
+    "公司有哪些福利？",  # 修改这里
+    stream=True
+)
+```
+
+### 批量测试问题
+
+编辑 `batch_questions.py` 中的问题列表：
+
+```python
+QUESTIONS = [
+    "公司的年假政策是什么？",
+    "你的新问题1",
+    "你的新问题2",
+]
+```
+
+然后运行：
+
+```bash
+python batch_questions.py
+```
+
+## 📁 项目结构
+
+```
+employee-handbook-agent-by-langchain/
+├── 📄 核心代码
+│   ├── employee_handbook_agent.py   # 主应用代码（核心 RAG 实现）
+│   ├── interactive_agent.py          # 交互式问答（推荐日常使用）⭐
+│   └── batch_questions.py            # 批量测试脚本
+│
+├── 🛠️ 工具脚本
+│   ├── setup.sh                      # 自动安装脚本 ⭐
+│   └── test_installation.py          # 安装验证脚本 ⭐
+│
+├── 📚 文档
+│   ├── README.md                     # 完整使用指南（本文档）
+│   ├── QUICKSTART.md                 # 快速入门指南 ⭐
+│   └── LANGCHAIN_GUIDE.md            # LangChain 学习指南 ⭐
+│
+├── ⚙️ 配置文件
+│   ├── requirements.txt              # Python 依赖
+│   ├── env.example.txt               # 环境变量示例
+│   ├── .env                          # 环境变量配置（需手动创建）
+│   └── .gitignore                    # Git 忽略规则
+│
+├── 📂 数据文件（需准备）
+│   └── jd-employee-handbook.pdf      # 员工手册 PDF
+│
+└── 💾 自动生成
+    └── tmp/lancedb/                  # 向量数据库（自动创建）
+```
+
+**标记 ⭐ 的文件是本次改进新增的！**
+
+## 🔍 核心技术对比
+
+### Agno vs LangChain 实现对比
+
+| 功能 | Agno 实现 | LangChain 实现 |
+|------|----------|---------------|
+| **向量数据库** | `LanceDb` | `LanceDB` (from langchain_community) |
+| **嵌入模型** | `FastEmbedEmbedder` | `FastEmbedEmbeddings` |
+| **LLM** | `DeepSeek(id="deepseek-reasoner")` | `ChatOpenAI(model="deepseek-reasoner")` |
+| **知识库** | `Knowledge` + `add_content()` | `PyPDFLoader` + `from_documents()` |
+| **RAG 实现** | `Agent(search_knowledge=True)` | 自定义 RAG Chain（Retriever + Prompt + LLM） |
+| **流式输出** | `agent.print_response(stream=True)` | `rag_chain.stream()` |
+
+### LangChain 核心组件说明
+
+1. **Document Loaders**: `PyPDFLoader` - 加载 PDF 文档
+2. **Text Splitters**: `RecursiveCharacterTextSplitter` - 智能分割文本
+3. **Embeddings**: `FastEmbedEmbeddings` - 将文本转换为向量
+4. **Vector Store**: `LanceDB` - 存储和检索向量
+5. **Retriever**: 从向量库检索相关文档
+6. **Prompt Template**: 定义 LLM 的提示词格式
+7. **LLM**: `ChatOpenAI` - 生成回答
+8. **Chain**: 使用 LCEL (LangChain Expression Language) 组合组件
+
+## ❓ 常见问题
+
+### Q1: 首次运行很慢怎么办？
+
+**A**: 首次运行需要：
+- 下载 FastEmbed 模型（约 100MB）
+- 解析 PDF 并创建向量索引
+
+这是正常的，后续运行会直接使用缓存的向量数据库，速度会快很多。
+
+### Q2: 如何重建索引？
+
+**A**: 如果 PDF 内容更新了，需要重建索引：
+
+```python
+# 在代码中设置 force_reload=True
+agent.load_and_index_pdf(force_reload=True)
+```
+
+或者手动删除向量数据库：
+
+```bash
+rm -rf tmp/lancedb
+python employee_handbook_agent.py
+```
+
+### Q3: 如何使用 OpenAI Embeddings 替代 FastEmbed？
+
+**A**: 修改初始化代码：
+
+```python
+agent = EmployeeHandbookAgent(
+    pdf_path="./jd-employee-handbook.pdf",
+    use_fastembed=False,  # 改为 False
+)
+```
+
+并在 `.env` 中添加：
+```
+OPENAI_API_KEY=your_openai_api_key_here
+```
+
+### Q4: 如何调整检索的文档数量？
+
+**A**: 编辑 `_setup_retriever()` 方法中的 `k` 参数：
+
+```python
+self.retriever = self.vector_store.as_retriever(
+    search_type="similarity",
+    search_kwargs={"k": 8}  # 默认是 4，可以改为 8
+)
+```
+
+### Q5: DeepSeek API 调用失败怎么办？
+
+**A**: 检查以下几点：
+- API Key 是否正确
+- 网络连接是否正常
+- DeepSeek 账户是否有余额
+- 尝试更换为其他模型（如 `deepseek-chat`）
+
+### Q6: 如何更换 PDF 文件？
+
+**A**: 
+```bash
+# 1. 替换 PDF 文件
+cp /path/to/new-handbook.pdf ./jd-employee-handbook.pdf
+
+# 2. 删除旧索引
+rm -rf tmp/lancedb
+
+# 3. 重新运行
+python employee_handbook_agent.py
+```
+
+## 🛠️ 高级配置
+
+### 调整文本分割参数
+
+编辑 `load_and_index_pdf()` 方法：
+
+```python
+text_splitter = RecursiveCharacterTextSplitter(
+    chunk_size=1500,      # 增大块大小以包含更多上下文
+    chunk_overlap=300,    # 增大重叠以提高连续性
+    length_function=len,
+    separators=["\n\n", "\n", " ", ""]
+)
+```
+
+### 调整 LLM 参数
+
+编辑 `_initialize_llm()` 方法：
+
+```python
+return ChatOpenAI(
+    model="deepseek-reasoner",
+    openai_api_key=DEEPSEEK_API_KEY,
+    openai_api_base="https://api.deepseek.com/v1",
+    temperature=0.3,     # 0-1，越高越有创造性
+    max_tokens=8000,     # 增大输出长度
+)
+```
+
+### 更换不同的 FastEmbed 模型
+
+编辑 `_initialize_embeddings()` 方法：
+
+```python
+return FastEmbedEmbeddings(
+    model_name="BAAI/bge-base-en-v1.5"  # 更大更准确的模型
+)
+```
+
+可用模型列表：
+- `BAAI/bge-small-en-v1.5` - 快速，准确度中等（默认）
+- `BAAI/bge-base-en-v1.5` - 中速，准确度高
+- `BAAI/bge-large-en-v1.5` - 慢速，准确度最高
+
+## 🧹 清理和维护
+
+### 停用虚拟环境
+
+```bash
+deactivate
+```
+
+### 清理临时文件
+
+```bash
+# 清理 Python 缓存
+find . -type d -name "__pycache__" -exec rm -rf {} +
+find . -type f -name "*.pyc" -delete
+
+# 清理向量数据库
+rm -rf tmp/lancedb
+```
+
+### 完全重置项目
+
+```bash
+# 删除虚拟环境
+rm -rf venv
+
+# 删除所有临时文件
+rm -rf tmp __pycache__ .pytest_cache
+
+# 重新开始
+python3 -m venv venv
+source venv/bin/activate
+pip install -r requirements.txt
+```
+
+## 📚 学习资源
+
+### 项目内文档（推荐先读这些）
+
+1. **QUICKSTART.md** - 5分钟快速入门，最简化的运行指南
+2. **LANGCHAIN_GUIDE.md** - 详细的 LangChain 学习指南，包含：
+   - 核心概念解释
+   - 代码逐行详解
+   - 架构图和数据流程
+   - 扩展和优化技巧
+   - 学习路径建议
+
+### 官方文档
+
+- [LangChain 官方文档](https://python.langchain.com/)
+- [LangChain RAG 教程](https://python.langchain.com/docs/tutorials/rag/)
+- [DeepSeek API 文档](https://platform.deepseek.com/docs)
+- [LanceDB 文档](https://lancedb.github.io/lancedb/)
+- [FastEmbed 文档](https://qdrant.github.io/fastembed/)
+
+### 推荐学习顺序
+
+1. 先运行 `test_installation.py` 验证环境
+2. 阅读 `QUICKSTART.md` 快速上手
+3. 运行 `interactive_agent.py` 体验功能
+4. 阅读 `LANGCHAIN_GUIDE.md` 深入理解
+5. 修改代码尝试不同配置
+6. 查阅官方文档学习更多
+
+## 🤝 贡献
+
+欢迎提交 Issue 和 Pull Request！
+
+## 📄 许可
+
+MIT License
+
+## 🙋 支持
+
+如果遇到问题，请检查：
+1. Python 版本是否 >= 3.9
+2. 所有依赖是否正确安装
+3. `.env` 文件配置是否正确
+4. PDF 文件是否存在且可读
+
+---
+
+**祝你使用愉快！🎉**
+
+如有任何问题，欢迎随时提问。
+
