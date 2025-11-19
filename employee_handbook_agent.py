@@ -17,6 +17,7 @@ from typing import Optional
 import getpass
 
 from dotenv import load_dotenv
+import lancedb
 
 from langchain_community.document_loaders import PyPDFLoader
 from langchain_community.vectorstores import LanceDB
@@ -132,10 +133,9 @@ class EmployeeHandbookAgent:
         """Initialize embedding model (FastEmbed or OpenAI)."""
         if use_fastembed and FASTEMBED_AVAILABLE:
             print("🔧 Initializing FastEmbed embeddings (free, local)...")
-            # Using a popular embedding model that's automatically downloaded
-            return FastEmbedEmbeddings(
-                model_name="BAAI/bge-small-en-v1.5"  # Fast and effective
-            )
+            # Using default FastEmbed model (same as agno for consistency)
+            # The default model works well for both English and Chinese text
+            return FastEmbedEmbeddings()  # Use default model
         elif OPENAI_EMBEDDINGS_AVAILABLE and self.openai_api_key:
             print("🔧 Initializing OpenAI embeddings...")
             return OpenAIEmbeddings(openai_api_key=self.openai_api_key)
@@ -166,11 +166,32 @@ class EmployeeHandbookAgent:
         """
         vector_db_dir = Path(self.vector_db_path)
         
-        # Check if vector store already exists
+        # Check if vector store already exists and has the table
+        table_exists = False
         if vector_db_dir.exists() and not force_reload:
-            print(f"📂 Loading existing vector store from {self.vector_db_path}...")
-            self._load_existing_vector_store()
-            return
+            try:
+                db = lancedb.connect(self.vector_db_path)
+                table_exists = self.table_name in db.table_names()
+                if table_exists:
+                    table = db.open_table(self.table_name)
+                    row_count = table.count_rows()
+                    if row_count > 0:
+                        print(f"📂 Loading existing vector store from {self.vector_db_path}...")
+                        print(f"   Table '{self.table_name}' has {row_count} rows")
+                        self._load_existing_vector_store()
+                        return
+                    else:
+                        print(f"⚠️  Table '{self.table_name}' exists but is empty, rebuilding...")
+                        table_exists = False
+                else:
+                    print(f"⚠️  Table '{self.table_name}' not found, creating new index...")
+            except Exception as e:
+                print(f"⚠️  Error checking existing table: {e}")
+                print(f"   Creating new index...")
+                table_exists = False
+        
+        if force_reload and vector_db_dir.exists():
+            print(f"🔄 Force reload requested, recreating vector store...")
         
         print(f"📄 Loading PDF from {self.pdf_path}...")
         
@@ -190,10 +211,10 @@ class EmployeeHandbookAgent:
         # Split documents into chunks
         print("✂️  Splitting documents into chunks...")
         text_splitter = RecursiveCharacterTextSplitter(
-            chunk_size=1000,
-            chunk_overlap=200,
+            chunk_size=1500,  # Larger chunks to capture complete policy sections
+            chunk_overlap=300,  # More overlap to ensure context continuity
             length_function=len,
-            separators=["\n\n", "\n", " ", ""]
+            separators=["\n\n", "\n", "。", "；", " ", ""]  # Add Chinese punctuation separators
         )
         chunks = text_splitter.split_documents(documents)
         
@@ -201,8 +222,6 @@ class EmployeeHandbookAgent:
         
         # Create vector store
         print("🗄️  Creating vector store (this may take a moment)...")
-        
-        import lancedb
         
         # Create LanceDB connection
         db = lancedb.connect(self.vector_db_path)
@@ -222,8 +241,6 @@ class EmployeeHandbookAgent:
     
     def _load_existing_vector_store(self):
         """Load an existing vector store."""
-        import lancedb
-        
         db = lancedb.connect(self.vector_db_path)
         
         self.vector_store = LanceDB(
@@ -242,7 +259,7 @@ class EmployeeHandbookAgent:
         # Create retriever
         self.retriever = self.vector_store.as_retriever(
             search_type="similarity",
-            search_kwargs={"k": 4}  # Retrieve top 4 most relevant chunks
+            search_kwargs={"k": 20}  # Retrieve top 20 chunks for better coverage (agno uses 10 by default)
         )
         
         # Create RAG prompt template (支持中文回答)
@@ -341,8 +358,9 @@ def main():
             use_fastembed=True,  # Use free local embeddings
         )
         
-        # Load and index PDF (or load existing index)
-        agent.load_and_index_pdf(force_reload=False)
+        # Load and index PDF (force reload to ensure using correct embeddings)
+        # Note: Set to False after first successful run to skip re-indexing
+        agent.load_and_index_pdf(force_reload=True)
         
         print("\n" + "="*60)
         print("🚀 Agent ready! Starting demo queries...")
