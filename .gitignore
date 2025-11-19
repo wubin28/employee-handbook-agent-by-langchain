@@ -59,7 +59,6 @@ dmypy.json
 
 # Project Specific
 tmp/
-*.pdf
 # Uncomment the line below if you want to exclude the PDF file
 # jd-employee-handbook.pdf
 
