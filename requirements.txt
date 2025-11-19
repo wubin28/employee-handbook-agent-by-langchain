@@ -14,7 +14,8 @@ pypdf==5.1.0
 lancedb==0.17.0
 
 # Embeddings - FastEmbed (FREE local embedder, no API key needed)
-fastembed==0.4.2
+# Using 0.5.0 (lowest available version on PyPI, 0.4.2 has been removed)
+fastembed==0.5.0
 
 # Environment Variables
 python-dotenv==1.0.1

@@ -328,9 +328,10 @@ employee-handbook-agent-by-langchain/
 **Q**: 为什么必须使用 Python 3.12？
 
 **A**: 
-- 本项目的某些依赖（如 `fastembed==0.4.2`）要求 Python < 3.13
+- 本项目使用经过充分测试的依赖版本组合
+- Python 3.12 是当前最稳定的生产版本
 - Python 3.13 对某些包的兼容性还在完善中
-- 使用 Python 3.12 可以确保所有依赖正常安装
+- 使用 Python 3.12 可以确保所有依赖正常安装和稳定运行
 
 **如何安装 Python 3.12**：
 ```bash
