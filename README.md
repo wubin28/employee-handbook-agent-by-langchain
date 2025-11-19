@@ -4,6 +4,19 @@
 
 > 💡 **从 Agno 转换而来，使用 LangChain v1.0（2025最新版），无需数据库，免费本地嵌入，完美支持中文！**
 
+## Quickstart
+
+```
+./setup.sh
+
+source venv/bin/activate
+
+uv pip install -U 'httpx[socks]'
+
+python employee_handbook_agent.py
+
+```
+
 ## 🎯 快速导航
 
 | 我想... | 推荐文档 | 预计时间 |
